@@ -1,1 +1,461 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="बिहार बतकही - बिहार की ताजा खबरें, राजनीति, शिक्षा, रोजगार और जिला समाचार।">
+<title>बिहार बतकही | BIHAR BATKAHI</title>
+
+<style>
+:root{
+ --orange:#ed7418;
+ --dark:#a94308;
+ --light:#fff4e9;
+ --white:#fff;
+ --text:#292929;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,"Noto Sans Devanagari",sans-serif;
+ background:#f5f5f5;
+ color:var(--text);
+}
+header{
+ background:var(--orange);
+ color:white;
+ padding:20px 15px;
+ text-align:center;
+}
+.logo{font-size:30px;font-weight:900}
+.tagline{margin-top:7px;font-size:14px}
+nav{
+ background:#fff;
+ display:flex;
+ gap:8px;
+ padding:12px;
+ overflow-x:auto;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 2px 8px #0001;
+}
+nav a{
+ color:#333;
+ text-decoration:none;
+ white-space:nowrap;
+ font-weight:bold;
+ padding:8px 12px;
+ border-radius:5px;
+}
+nav a:hover{background:var(--light);color:var(--dark)}
+.breaking{
+ background:#222;color:white;
+ padding:12px;
+ display:flex;gap:12px;
+ overflow:hidden;
+}
+.breaking strong{color:#ffb46d;white-space:nowrap}
+.container{max-width:1150px;margin:auto;padding:18px}
+.section-title{
+ border-left:5px solid var(--orange);
+ padding-left:12px;
+ margin:22px 0;
+}
+.categories{
+ display:flex;flex-wrap:wrap;gap:9px;
+}
+.categories button,.btn{
+ border:0;background:var(--orange);
+ color:white;padding:10px 16px;
+ border-radius:5px;cursor:pointer;
+ font-weight:bold;
+}
+.categories button.active{background:#333}
+.search{
+ width:100%;padding:13px;
+ border:1px solid #ddd;border-radius:7px;
+ font-size:16px;margin:15px 0;
+}
+.news-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:18px;
+}
+.news-card{
+ background:white;border-radius:9px;
+ overflow:hidden;
+ box-shadow:0 2px 12px #0000000d;
+}
+.news-card img{
+ width:100%;height:180px;object-fit:cover;
+ background:#eee;
+}
+.news-body{padding:15px}
+.news-body h3{margin:8px 0;line-height:1.5}
+.news-body p{line-height:1.6;color:#555}
+.meta{font-size:12px;color:#888}
+.category-label{
+ display:inline-block;background:var(--light);
+ color:var(--dark);padding:5px 9px;
+ border-radius:4px;font-size:12px;
+}
+.read-btn{
+ color:var(--dark);font-weight:bold;
+ cursor:pointer;border:0;background:none;
+ padding:5px 0;
+}
+.empty{
+ text-align:center;background:white;
+ padding:35px;border-radius:8px;
+ color:#777;
+}
+footer{
+ background:#252525;color:white;
+ text-align:center;padding:30px 15px;
+ margin-top:40px;
+}
+.admin-box{
+ background:white;border-radius:10px;
+ padding:20px;margin-top:30px;
+ box-shadow:0 2px 12px #0001;
+}
+input,textarea,select{
+ width:100%;padding:12px;
+ margin:7px 0 14px;
+ border:1px solid #ddd;border-radius:5px;
+ font-size:15px;
+}
+textarea{min-height:120px;resize:vertical}
+.hidden{display:none!important}
+.danger{background:#c62828}
+.success{color:green}
+.status{padding:10px;background:#fff4e9;border-radius:5px}
+#articleModal{
+ position:fixed;inset:0;background:#0009;
+ display:none;z-index:30;overflow:auto;padding:20px;
+}
+.modal-content{
+ background:white;max-width:750px;
+ margin:30px auto;padding:22px;border-radius:10px;
+}
+.modal-content img{width:100%;max-height:350px;object-fit:cover}
+@media(max-width:600px){
+ .logo{font-size:24px}
+ .container{padding:12px}
+ .news-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">बिहार बतकही</div>
+ <div style="font-size:19px;font-weight:bold">BIHAR BATKAHI</div>
+ <div class="tagline">बिहार की हर खबर, सबसे पहले</div>
+</header>
+
+<nav>
+ <a href="#home">होम</a>
+ <a href="#news">ताजा खबरें</a>
+ <a href="#categories">कैटेगरी</a>
+ <a href="#about">हमारे बारे में</a>
+ <a href="#admin">Admin Login</a>
+</nav>
+
+<div class="breaking">
+ <strong>BREAKING NEWS</strong>
+ <span id="breakingText">बिहार की ताजा खबरों के लिए बिहार बतकही पढ़ें।</span>
+</div>
+
+<main class="container" id="home">
+
+ <h2 class="section-title">बिहार की ताजा खबरें</h2>
+
+ <input id="search" class="search"
+ placeholder="खबर खोजें..." oninput="renderNews()">
+
+ <div class="categories" id="categories">
+  <button class="active" onclick="filterCategory('सभी',this)">सभी खबरें</button>
+  <button onclick="filterCategory('बिहार समाचार',this)">बिहार समाचार</button>
+  <button onclick="filterCategory('राजनीति',this)">राजनीति</button>
+  <button onclick="filterCategory('शिक्षा',this)">शिक्षा</button>
+  <button onclick="filterCategory('रोजगार',this)">रोजगार</button>
+  <button onclick="filterCategory('क्राइम',this)">क्राइम</button>
+  <button onclick="filterCategory('खेल',this)">खेल</button>
+  <button onclick="filterCategory('मनोरंजन',this)">मनोरंजन</button>
+ </div>
+
+ <h2 class="section-title" id="news">Latest News</h2>
+ <div id="newsGrid" class="news-grid">
+  <div class="empty">खबरें लोड हो रही हैं...</div>
+ </div>
+
+ <section id="about">
+  <h2 class="section-title">बिहार बतकही के बारे में</h2>
+  <p>बिहार बतकही एक डिजिटल हिंदी न्यूज़ पोर्टल है। हमारा उद्देश्य बिहार की खबरों को सरल, स्पष्ट और जिम्मेदारी के साथ पाठकों तक पहुँचाना है।</p>
+ </section>
+
+ <section class="admin-box" id="admin">
+  <h2 class="section-title">Admin Panel</h2>
+
+  <div id="loginArea">
+   <p>केवल अधिकृत एडमिन लॉगिन कर सकते हैं।</p>
+   <label>Email</label>
+   <input type="email" id="email" placeholder="Admin Email">
+   <label>Password</label>
+   <input type="password" id="password" placeholder="Password">
+   <button class="btn" onclick="login()">Login</button>
+   <p id="loginMessage"></p>
+  </div>
+
+  <div id="adminArea" class="hidden">
+   <div class="status">
+    <b class="success">Admin Login Successful</b>
+    <button class="btn danger" style="float:right" onclick="logout()">Logout</button>
+    <div style="clear:both"></div>
+   </div>
+
+   <h3>नई खबर प्रकाशित करें</h3>
+
+   <label>खबर की हेडलाइन</label>
+   <input id="title" placeholder="खबर का शीर्षक">
+
+   <label>कैटेगरी</label>
+   <select id="category">
+    <option>बिहार समाचार</option>
+    <option>राजनीति</option>
+    <option>शिक्षा</option>
+    <option>रोजगार</option>
+    <option>क्राइम</option>
+    <option>खेल</option>
+    <option>मनोरंजन</option>
+   </select>
+
+   <label>फोटो का URL</label>
+   <input id="photo" placeholder="https://example.com/photo.jpg">
+
+   <label>खबर का पूरा विवरण</label>
+   <textarea id="description" placeholder="अपनी भाषा में पूरी खबर लिखें..."></textarea>
+
+   <button class="btn" onclick="publishNews()">Publish News</button>
+   <p id="publishMessage"></p>
+
+   <h3>प्रकाशित खबरें मैनेज करें</h3>
+   <div id="manageNews">लोड हो रहा है...</div>
+  </div>
+ </section>
+
+</main>
+
+<div id="articleModal">
+ <div class="modal-content">
+  <button class="btn danger" onclick="closeArticle()">बंद करें ✕</button>
+  <div id="articleContent"></div>
+ </div>
+</div>
+
+<footer>
+ <h2>बिहार बतकही | BIHAR BATKAHI</h2>
+ <p>बिहार की हर खबर, सबसे पहले</p>
+ <p>© 2026 Bihar Batkahi. All Rights Reserved.</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyDGSKDuPKdgt4wWJdYn1q7aBhiBRYyVOIw",
+ authDomain: "bihar-batkahi.firebaseapp.com",
+ projectId: "bihar-batkahi",
+ storageBucket: "bihar-batkahi.firebasestorage.app",
+ messagingSenderId: "620169858418",
+ appId: "1:620169858418:web:9461cb1e5e26bda37d21eb"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_UID = "vtHocovQyCVHiW8U2cZQKnTFtti1";
+
+let allNews = [];
+let selectedCategory = "सभी";
+
+function escapeHTML(value){
+ return String(value || "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function safeImage(url){
+ try{
+  const u = new URL(url);
+  return ["https:","http:"].includes(u.protocol) ? u.href : "";
+ }catch(e){return "";}
+}
+
+function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ auth.signInWithEmailAndPassword(email,password)
+ .catch(e=>{
+  document.getElementById("loginMessage").textContent=e.message;
+ });
+}
+
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(user=>{
+ const isAdmin = !!user && user.uid === ADMIN_UID;
+
+ document.getElementById("loginArea").classList.toggle("hidden",isAdmin);
+ document.getElementById("adminArea").classList.toggle("hidden",!isAdmin);
+
+ if(user && !isAdmin){
+  auth.signOut();
+  document.getElementById("loginMessage").textContent="इस अकाउंट को Admin अनुमति नहीं है।";
+ }
+ if(isAdmin) renderNews();
+});
+
+function loadNews(){
+ db.collection("news").orderBy("createdAt","desc").onSnapshot(snapshot=>{
+  allNews=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  renderNews();
+  renderManageNews();
+  const latest=allNews.find(n=>n.published);
+  if(latest) document.getElementById("breakingText").textContent=latest.title;
+ },error=>{
+  document.getElementById("newsGrid").innerHTML=
+  '<div class="empty">खबरें लोड नहीं हुईं। Firebase Rules जाँचें।</div>';
+  console.error(error);
+ });
+}
+
+function filterCategory(category,button){
+ selectedCategory=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderNews();
+}
+
+function renderNews(){
+ const query=(document.getElementById("search").value||"").toLowerCase();
+
+ const filtered=allNews.filter(n=>{
+  const matchCategory=selectedCategory==="सभी"||n.category===selectedCategory;
+  const matchSearch=(n.title||"").toLowerCase().includes(query)||
+  (n.description||"").toLowerCase().includes(query);
+  return n.published===true && matchCategory && matchSearch;
+ });
+
+ const grid=document.getElementById("newsGrid");
+
+ if(!filtered.length){
+  grid.innerHTML='<div class="empty">अभी इस श्रेणी में कोई खबर उपलब्ध नहीं है।</div>';
+  return;
+ }
+
+ grid.innerHTML=filtered.map(n=>`
+  <article class="news-card">
+   ${safeImage(n.photo)?`<img src="${escapeHTML(safeImage(n.photo))}" alt="${escapeHTML(n.title)}" loading="lazy">`:""}
+   <div class="news-body">
+    <span class="category-label">${escapeHTML(n.category)}</span>
+    <h3>${escapeHTML(n.title)}</h3>
+    <div class="meta">${n.createdAt?.toDate ? n.createdAt.toDate().toLocaleDateString("hi-IN") : ""}</div>
+    <p>${escapeHTML((n.description||"").slice(0,150))}...</p>
+    <button class="read-btn" onclick="openArticle('${n.id}')">पूरी खबर पढ़ें →</button>
+   </div>
+  </article>
+ `).join("");
+}
+
+function openArticle(id){
+ const n=allNews.find(x=>x.id===id);
+ if(!n)return;
+
+ document.getElementById("articleContent").innerHTML=`
+  <h2>${escapeHTML(n.title)}</h2>
+  <span class="category-label">${escapeHTML(n.category)}</span>
+  ${safeImage(n.photo)?`<img src="${escapeHTML(safeImage(n.photo))}" alt="">`:""}
+  <p style="line-height:1.9;white-space:pre-wrap">${escapeHTML(n.description)}</p>
+  <p class="meta">बिहार बतकही | BIHAR BATKAHI</p>
+ `;
+ document.getElementById("articleModal").style.display="block";
+}
+
+function closeArticle(){
+ document.getElementById("articleModal").style.display="none";
+}
+
+async function publishNews(){
+ const user=auth.currentUser;
+ if(!user || user.uid!==ADMIN_UID)return;
+
+ const title=document.getElementById("title").value.trim();
+ const category=document.getElementById("category").value;
+ const photo=safeImage(document.getElementById("photo").value);
+ const description=document.getElementById("description").value.trim();
+ const msg=document.getElementById("publishMessage");
+
+ if(!title||!description){
+  msg.textContent="शीर्षक और खबर का विवरण जरूरी है।";
+  return;
+ }
+
+ try{
+  await db.collection("news").add({
+   title,category,photo,description,
+   published:true,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   authorUid:user.uid
+  });
+
+  document.getElementById("title").value="";
+  document.getElementById("photo").value="";
+  document.getElementById("description").value="";
+  msg.textContent="खबर सफलतापूर्वक प्रकाशित हुई!";
+ }catch(e){
+  msg.textContent="Error: "+e.message;
+ }
+}
+
+function renderManageNews(){
+ const box=document.getElementById("manageNews");
+ if(!box)return;
+
+ const user=auth.currentUser;
+ if(!user || user.uid!==ADMIN_UID)return;
+
+ box.innerHTML=allNews.map(n=>`
+  <div style="border-bottom:1px solid #ddd;padding:12px 0">
+   <b>${escapeHTML(n.title)}</b>
+   <p>${escapeHTML(n.category)}</p>
+   <button class="btn danger" onclick="deleteNews('${n.id}')">Delete</button>
+  </div>
+ `).join("")||"अभी कोई खबर नहीं है।";
+}
+
+async function deleteNews(id){
+ if(!confirm("क्या आप यह खबर डिलीट करना चाहते हैं?"))return;
+ const user=auth.currentUser;
+ if(!user || user.uid!==ADMIN_UID)return;
+
+ try{
+  await db.collection("news").doc(id).delete();
+ }catch(e){alert(e.message);}
+}
+
+loadNews();
+</script>
+</body>
+</html>
+
